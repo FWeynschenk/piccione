@@ -2,6 +2,10 @@
 
 Launch game made for phones. A gondolier whacks a fat pigeon through the canals of Venezia, Murano, Firenze and Roma. Time the hit, steer, dive onto parasols, let opera singers throw you on.
 
+![Piccione](preview.jpg)
+
+Play it at https://flwe.nl/piccione/. Every push to `main` publishes it (`.github/workflows/publish.yml`), without `tools/`, `README.md` and `package.json`.
+
 Static files, no build step. Run with `npm start` and open http://localhost:3013.
 
 | Part | How it works |
