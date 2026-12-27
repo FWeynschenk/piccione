@@ -14,6 +14,7 @@ Static files, no build step. Run with `npm start` and open http://localhost:3013
 | Levels | 32 in four regions, each with a goal and two extra stars, a boss per region and an endless canal behind it. |
 | Growth | Ten upgrades and nine hats. New ones open as levels are finished. |
 | Touch | Slide steers 1:1 from wherever the finger lands. Flicks count at any moment: up flaps, down slams. A tap or a second finger flaps too. |
+| Mouse, keys | He follows the pointer, click flaps, right click slams, E is espresso. Arrows or WASD and space also work. |
 | Mercy | Missing a level more than twice brings a tailwind. |
 
 ## Files
@@ -27,6 +28,7 @@ Static files, no build step. Run with `npm start` and open http://localhost:3013
 
 - `npm test` lets three bots of different skill play the whole game
 - `node tools/touch.mjs <dir>` plays with real touches in a phone-sized browser
+- `node tools/mouse.mjs <dir>` does the same with mouse and keyboard on a desktop screen
 - `node tools/listen.mjs <dir>` records the music and measures pitch and brightness
 - `node tools/play.mjs <dir> a|0|1|2|3 [w h]` takes pictures of the start or a region; `tools/studio.html` shows all models
 - `?dev` in the address exposes `window.P`
