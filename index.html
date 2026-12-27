@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Piccione</title>
+<meta name="claude:search" content="Piccione is a mobile-first launch-distance game with physics. A gondolier whacks a fat pigeon down the canals of candy-coloured Italian cities; the player times the swing, steers, flaps, dives onto parasols and lets opera singers throw the bird farther. 32 levels on a map through Venice, Murano, Florence and Rome, bosses, ten upgrades, hats and endless canals. Similar to Toss the Turtle, Learn to Fly or Burrito Bison.">
+<meta name="description" content="A gondolier whacks a fat pigeon across Italy. Bounce off parasols and opera singers, smash things, buy upgrades. Free in the browser, made for phones.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8264f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e8264f'/%3E%3Ccircle cx='15' cy='18' r='10' fill='%238f9ddb'/%3E%3Ccircle cx='19' cy='11' r='6' fill='%235f6fc4'/%3E%3Ccircle cx='21' cy='10' r='2.6' fill='%23fff'/%3E%3Ccircle cx='21.6' cy='10' r='1.4' fill='%23170a1c'/%3E%3Cpath d='M25 11l5 2-5 2z' fill='%23ffc53d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,900&family=Outfit:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Game"></canvas>
+<div id="nodes" hidden></div>
+<div id="fly" hidden>
+  <button id="bBack" class="round" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
+  <div id="dist"><b id="far">0</b><span>m</span></div>
+  <div id="pay"><i class="ic coin"></i><b id="payN">0</b></div>
+  <div id="bar"><i id="fill"></i><u id="mBest"></u><u id="mGoal"></u></div>
+  <div id="goals"></div>
+  <div id="flaps"></div>
+  <button id="bCup" class="round big" aria-label="Espresso"><i class="ic moka"></i><b></b></button>
+</div>
+<div id="pop" aria-live="polite"></div>
+<div id="hint" hidden></div>
+<div id="top" hidden><div class="chip"><i class="ic coin"></i><b id="coins">0</b></div><div class="chip"><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.200 4.900 1.400 7.100L12 17.800 5.800 21.400l1.400-7.100L2 9.400l7-.8z"/></svg><b id="stars">0</b></div><button id="bMore" class="chip" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+<nav id="nav" hidden><button id="bUps"><i class="ic oar"></i>Upgrades<em hidden></em></button><button id="bGo">Play</button><button id="bHats"><i class="ic straw"></i>Hats<em hidden></em></button></nav>
+<div id="veil" hidden></div>
+<section id="sheet" hidden><div id="body"></div></section>
+<div id="title"><h1>Piccione</h1><p>One oar. One fat pigeon.</p><button id="bStart" disabled>Waking the pigeon</button></div>
+<div id="flash"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

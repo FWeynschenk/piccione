@@ -1,0 +1,1 @@
+{"name":"piccione","private":true,"type":"module","scripts":{"start":"npx serve . --listen 3013","test":"node tools/check.mjs"}}

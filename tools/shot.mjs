@@ -1,0 +1,9 @@
+// node tools/shot.mjs out.png "path?query" width height
+import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright'); const T = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+export async function open(url, w = 1000, h = 800, opts = {}) {
+  const s = http.createServer((q, r) => { const f = path.join(process.cwd(), decodeURIComponent(q.url.split('?')[0])); fs.readFile(f.endsWith('/') ? f + 'index.html' : f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': T[path.extname(f)] || 'text/html' }); r.end(d); } }); }); await new Promise(r => s.listen(0, r));
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ viewport: { width: w, height: h }, ...opts })).newPage(); const seen = new Set(); p.on('console', m => { const k = m.text().slice(0, 60); if (seen.has(k)) return; seen.add(k); if (['error', 'warning'].includes(m.type()) && !/GPU stall|deprecated|fonts\.g|ERR_/.test(m.text())) console.log(m.type(), m.text().slice(0, 900)); }); p.on('pageerror', e => console.log('pageerror', e.message, e.stack?.slice(0, 500)));
+  await p.goto(`http://localhost:${s.address().port}/${url}`); return { p, close: async () => { await b.close(); s.close(); } };
+}
+if (process.argv[1].endsWith('shot.mjs')) { const [, , out, url, w, h] = process.argv, { p, close } = await open(url, +w || 1000, +h || 800); await p.waitForFunction(() => document.title.startsWith('ok'), null, { timeout: 60000 }).catch(() => console.log('timeout')); console.log(await p.title()); await p.screenshot({ path: out }); await close(); }
