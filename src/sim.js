@@ -9,7 +9,7 @@ const PAD = { pad: { up: 15, e: 0.72, keep: 0.98, push: 2.5, rx: 2.4, rd: 2.4 },
 export const PROPS = [[['crate', 'b', 0.62], ['melon', 's', 0.52]], [['vase', 'c', 0.42, 0.66], ['orb', 's', 0.55]], [['barrel', 'c', 0.55, 0.7], ['cheese', 'c', 0.66, 0.36]], [['drum', 'c', 0.62, 0.55], ['amphora', 'c', 0.4, 0.7]]];
 export function stats(up = {}, hat = 'none', wind = 0) {
   const u = k => up[k] || 0; return {
-    v0: (26 + 3.3 * u('oar')) * (1 + wind),  perfect: (hat === 'laurel' ? 1.24 : 1.12), win: 0.05 * (1 + 0.25 * u('swing')), belly: 1 + 0.08 * u('belly'), flaps: 1 + u('wings') + (hat === 'prop' ? 2 : 0), drag: 0.0021 * 0.88 ** u('oil') * (1 - wind), cups: Math.ceil(u('coffee') / 2) + (hat === 'moka' ? 1 : 0), kick: 14 + 3 * Math.max(1, u('coffee')),
+    v0: (26 + 3.3 * u('oar')) * (1 + wind),  perfect: (hat === 'laurel' ? 1.24 : 1.12), win: 0.075 * (1 + 0.25 * u('swing')), belly: 1 + 0.08 * u('belly'), flaps: 1 + u('wings') + (hat === 'prop' ? 2 : 0), drag: 0.0021 * 0.88 ** u('oil') * (1 - wind), cups: Math.ceil(u('coffee') / 2) + (hat === 'moka' ? 1 : 0), kick: 14 + 3 * Math.max(1, u('coffee')),
     mag: 1.8 + 0.7 * u('beak'), pal: u('gang') ? 8 + 2.5 * u('gang') : 0, bread: (2 + u('bread')) / 100, coin: (1 + 0.15 * u('purse')) * (hat === 'straw' ? 1.1 : 1), crumb: hat === 'chef' ? 2 : 1, tough: hat === 'mask', diva: hat === 'diva' ? 1.3 : 1, smash: hat === 'glass' ? 2 : 1, save: hat === 'crown' ? 2 : 0,
   };
 }
@@ -30,13 +30,13 @@ export class Flight {
   boost() { if (!this.flying || this.done || this.cups < 1) return false; this.cups--; this.slam = false; this.hot = 0.9; this.v.d += this.st.kick; this.v.y = Math.max(this.v.y, 0) + 7; this.emit('boost'); return true; }
   earn(c) { this.pay += c * this.st.coin; }
   // where he comes down: on his own, or if he dives now
-  fall(top, dive) { const { p, v } = this, h = p.y - RAD - top; if (h < 0) return null; const t = dive ? h / 37 : (v.y + Math.sqrt(v.y * v.y + 2 * G * h)) / G; return { t, d: p.d + v.d * t * 0.97, x: p.x + v.x * t * 0.5 }; }
+  fall(top, dive) { const { p, v } = this, h = p.y - RAD - top; if (h < 0) return null; const t = dive ? h / 37 : (v.y + Math.sqrt(v.y * v.y + 2 * G * h)) / G; return { t, d: p.d + v.d * t * 0.97, x: this.tx != null ? p.x + clamp(this.tx - p.x, -26 * t, 26 * t) : p.x + v.x * t * 0.5 }; }
   padAt(dive) { let best = null; for (const o of this.live) { const P = (!o.on && PAD[o.k]) || (o.k === 'cake' ? { rx: 6, rd: 6 } : null); if (!P || o.used) continue; const f = this.fall(o.y, dive); if (f && Math.abs(f.x - o.x) < P.rx + 1 && Math.abs(f.d - o.d) < P.rd + 0.5 + this.v.d * 0.045 && (!best || o.d < best.d)) best = o; } return best; }
   step(tx) {
-    const { p, v, st } = this, w = this.w; this.t += DT; this.stream();
+    const { p, v, st } = this, w = this.w; this.t += DT; this.tx = tx; this.stream();
     if (this.flying && !this.done) {
       this.hot = Math.max(0, this.hot - DT); const s = Math.hypot(v.x, v.y, v.d), dr = st.drag / this.weight * (this.hot > 0 ? 0.3 : 1) * s; v.x -= v.x * dr * DT; v.y -= v.y * dr * DT * 0.5; v.d -= v.d * dr * DT; v.y -= G * (this.slam ? 1.6 : 1) * DT;
-      if (tx != null) { const want = clamp((clamp(tx, -11.5, 11.5) - p.x) * 7, -17, 17); v.x += clamp(want - v.x, -75 * DT, 75 * DT); } else v.x *= 1 - 1.5 * DT;
+      if (tx != null) { const want = clamp((clamp(tx, -11.5, 11.5) - p.x) * 11, -30, 30); v.x += clamp(want - v.x, -260 * DT, 260 * DT); } else v.x *= 1 - 1.5 * DT;
       v.y = Math.min(v.y, 30); this.b.setLinvel({ x: v.x, y: v.y, z: -v.d }, true); this.b.setTranslation({ x: p.x, y: p.y, z: -p.d }, true);
     }
     const px = p.x, py = p.y, pd = p.d; w.step(); const T = this.b.translation(), V = this.b.linvel();

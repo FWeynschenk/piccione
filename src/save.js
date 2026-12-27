@@ -2,7 +2,7 @@
 import { LEVELS, REGIONS, UPS, HATS, price } from './data.js';
 import { store } from './util.js';
 export class Save {
-  constructor(d) { Object.assign(this, { v: 1, coins: 0, up: {}, hat: 'none', hats: ['none'], lv: {}, end: [0, 0, 0, 0], hp: {}, shots: 0, sound: true, tut: {} }, d); }
+  constructor(d) { Object.assign(this, { v: 1, coins: 0, up: {}, hat: 'none', hats: ['none'], lv: {}, end: [0, 0, 0, 0], hp: {}, shots: 0, sound: true, music: true, tut: {} }, d); }
   keep() { store.set({ ...this }); }
   star(i) { return this.lv[i]?.s || 0; } count(i) { const s = this.star(i); return (s & 1) + (s >> 1 & 1) + (s >> 2 & 1); }
   get stars() { return LEVELS.reduce((a, l) => a + this.count(l.i), 0); } get done() { return LEVELS.filter(l => this.star(l.i) & 1).length; } get far() { return Math.max(...this.end); } boss(r) { return !!(this.star(r * 8 + 7) & 1); }
