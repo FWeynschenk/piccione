@@ -3,7 +3,7 @@ import R from '../vendor/rapier.js';
 import { clamp, damp, lerp } from './util.js';
 import { gen, HALF, QUAY } from './level.js';
 export const ready = () => R.init({});
-export const RAD = 0.95, G = 18, DT = 1 / 60;
+export const RAD = 0.95, G = 18, DT = 1 / 60, BREAD = 0.9; // BREAD: he reaches this much farther for bread than for coins
 const PAD = { pad: { up: 15, e: 0.72, keep: 0.98, push: 2.5, rx: 2.4, rd: 2.4 }, boat: { up: 8.5, e: 0.55, keep: 0.94, push: 0, rx: 1.7, rd: 5 }, stack: { up: 11, e: 0.5, keep: 0.95, push: 1, rx: 2.4, rd: 1.8 } };
 // what can be smashed, per region: [name, shape, size, density]
 export const PROPS = [[['crate', 'b', 0.62], ['melon', 's', 0.52]], [['vase', 'c', 0.42, 0.66], ['orb', 's', 0.55]], [['barrel', 'c', 0.55, 0.7], ['cheese', 'c', 0.66, 0.36]], [['drum', 'c', 0.62, 0.55], ['amphora', 'c', 0.4, 0.7]]];
@@ -71,7 +71,7 @@ export class Flight {
       else if (o.k === 'sing' && !o.used && Math.abs(p.x - o.x) < 2.6 && p.y < 12 && o.d < p.d + 1.2 && o.d > pd - 2.2) { o.used = true; o.hit = this.t; n.sing++; v.y = Math.max(v.y, 0) * 0.3 + 19 * st.diva; v.d += 5 * st.diva; this.slam = false; this.emit('sing'); }
       else if (o.k === 'line' && !o.used && o.d < p.d && o.d >= pd && Math.abs(p.x - o.x) < o.w + 0.3 && Math.abs(p.y - o.y) < 2.1) { o.used = true; o.hit = this.t; n.line++; v.d += 13; v.y = Math.max(v.y, 0) * 0.3 + 10; this.slam = false; this.emit('line'); }
       else if (o.k === 'pal' && st.pal && !o.used && Math.abs(p.x - o.x) < 2.4 && Math.abs(p.y - o.y) < 2.8 && Math.abs(dd) < 1.5 + v.d * 0.03) { o.used = true; o.hit = this.t; n.pal++; v.d += st.pal; v.y = 13; this.slam = false; this.emit('pal'); }
-      else if (o.k === 'coin' || o.k === 'crumb') { const q = Math.hypot(p.x - o.x, p.y - o.y, dd > 0 ? Math.max(0, dd - 0.5) : Math.min(0, o.d - pd)); if (q < st.mag) { o.gone = true; if (o.k === 'coin') { n.coins++; this.earn(1 + this.L.r); } else { n.eat += st.crumb; this.weight = Math.min(2.4, this.weight + st.bread * st.crumb); } this.ev.push({ t: o.k, x: o.x, y: o.y, d: o.d }); } }
+      else if (o.k === 'coin' || o.k === 'crumb') { const q = Math.hypot(p.x - o.x, p.y - o.y, dd > 0 ? Math.max(0, dd - 0.5) : Math.min(0, o.d - pd)); if (q < st.mag + (o.k === 'crumb' ? BREAD : 0)) { o.gone = true; if (o.k === 'coin') { n.coins++; this.earn(1 + this.L.r); } else { n.eat += st.crumb; this.earn(1 + this.L.r); this.weight = Math.min(2.4, this.weight + st.bread * st.crumb); } this.ev.push({ t: o.k, x: o.x, y: o.y, d: o.d }); } }
       else if (o.k === 'gull' && !o.used) { const gx = o.x + Math.sin(this.t * 1.3 + o.ph) * 2, gy = o.y + Math.sin(this.t * 2.1 + o.ph) * 0.8; if (Math.hypot(p.x - gx, p.y - gy) < 1.9 && o.d < p.d + 1 && o.d > pd - 1) this.gull(o); }
       else if (o.k === 'bridge' && !o.used && p.d > o.d) { o.used = true; o.low = p.y < 5; if (o.low && v.d > 3) { n.under++; this.earn(8 + 4 * this.L.r); this.emit('under'); } }
       else if (o.k === 'gate' && !o.used && p.d > o.d) { o.used = true; o.hit = this.t; this.emit('gate'); }

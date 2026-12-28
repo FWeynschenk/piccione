@@ -14,11 +14,11 @@ export const LEVELS = [
   L(0, g('land', 210), [g('coins', 30), g('skip', 2)], { gull: 0 }),
   L(0, g('far', 340), [g('sing', 3), g('gull', 1)], { sing: 1.6 }),
   L(0, g('eat', 18), [g('line', 1), g('perfect', 1)], { crumb: 3 }),
-  L(0, g('far', 480), [g('smash', 20), g('under', 1)], {}),
+  L(0, g('far', 420), [g('smash', 20), g('under', 1)], {}),
   L(0, g('boss'), [g('gull', 2), g('perfect', 2)], { gull: 1.4, prop: 0.4 }),
 
-  L(1, g('far', 700), [g('eat', 20), g('coins', 70)], {}),
-  L(1, g('smash', 45), [g('sing', 3), g('gull', 2)], { prop: 4 }),
+  L(1, g('far', 620), [g('eat', 20), g('coins', 70)], {}),
+  L(1, g('smash', 36), [g('sing', 3), g('gull', 2)], { prop: 4 }),
   L(1, g('land', 520), [g('perfect', 1), g('pal', 2)], { pal: 2 }),
   L(1, g('far', 1000), [g('line', 3), g('smash', 30)], { line: 2.4 }),
   L(1, g('eat', 50), [g('under', 2), g('coins', 110)], { crumb: 3 }),
@@ -45,8 +45,18 @@ export const LEVELS = [
   L(3, g('boss'), [g('pal', 6), g('perfect', 3)], { prop: 0.4 }),
 ].map((l, i) => ({ ...l, i, n: i % 8 + 1 }));
 export const GOAL = {
-  far: n => `Fly ${n} m`, smash: n => `Smash ${n} things`, eat: n => `Eat ${n} crumbs`, land: n => `Land on the cake at ${n} m`, boss: () => 'Beat the boss', coins: n => `Grab ${n} coins`,
+  far: n => `Fly ${n}\u00a0m`, smash: n => `Smash ${n} things`, eat: n => `Eat ${n} pieces of bread`, land: n => `Land on the cake at ${n}\u00a0m`, boss: (n, r) => `Knock out ${REGIONS[r].boss}`, coins: n => `Grab ${n} coins`,
   perfect: n => n > 1 ? `${n} perfect hits` : 'One perfect hit', sing: n => n > 1 ? `Get thrown by ${n} singers` : 'Get thrown by a singer', skip: n => `Skip off the water ${n} times`, gull: n => n > 1 ? `Slam ${n} gulls` : 'Slam a gull', line: n => n > 1 ? `Ride ${n} washing lines` : 'Ride a washing line', under: n => n > 1 ? `Dive under ${n} bridges` : 'Dive under a bridge', pal: n => `Get kicked by ${n} friends`,
+};
+// how to do it, in one or two sentences. slam: what the player does to slam, tap: what he does to hit
+export const HOW = {
+  far: () => 'Fly through the gate with the bell. Land on parasols to stay in the air.',
+  smash: ({ slam }) => `Crash into the stacks on the rafts. Every piece counts, and slamming (${slam}) breaks more.`,
+  eat: () => 'Steer through the floating bread. Parasols throw you right into it.',
+  land: ({ slam }) => `A giant cake floats there. When an arrow shows above it, slam (${slam}) to drop onto it. Don't fly past!`,
+  boss: ({ slam }) => `Fly into him: every hit empties his red bar. Fast hits and slams (${slam}) hurt him most. You get 3 shots before he recovers.`,
+  coins: () => 'Steer through them.', perfect: ({ tap }) => `At the start, ${tap} when the white ring meets the gold ring.`, sing: () => 'Fly low over the singers on the rafts.', skip: () => 'Touch the water while you are still fast.',
+  gull: ({ slam }) => `Hit them while you slam (${slam}) or drink espresso.`, line: () => 'Fly into the washing above the canal.', under: () => 'Go through the arch, not over it.', pal: () => 'Touch the pink pigeons on the poles. They need the Gang upgrade.',
 };
 // at: levels finished before it can be bought
 export const UPS = [
@@ -57,15 +67,15 @@ export const UPS = [
   { id: 'oil', name: 'Olive oil', text: 'Slips through the air.', max: 8, cost: 70, mul: 1.7, at: 3, val: l => `-${Math.round((1 - 0.88 ** l) * 100)}% drag` },
   { id: 'coffee', name: 'Espresso', text: 'A burst of speed when you need it.', max: 6, cost: 120, mul: 1.95, at: 4, val: l => l ? `${Math.ceil(l / 2)} cup${l > 2 ? 's' : ''}, +${14 + 3 * l} m/s` : 'No cups' },
   { id: 'swing', name: 'Timing', text: 'A wider gold ring.', max: 5, cost: 110, mul: 1.9, at: 5, val: l => `+${l * 25}%` },
-  { id: 'beak', name: 'Greed', text: 'Coins and crumbs fly to you.', max: 6, cost: 130, mul: 1.8, at: 6, val: l => `${(1.8 + 0.7 * l).toFixed(1)} m` },
+  { id: 'beak', name: 'Greed', text: 'Reach coins and bread from farther away.', max: 6, cost: 130, mul: 1.8, at: 5, val: l => `${(1.8 + 0.7 * l).toFixed(1)} m` },
   { id: 'gang', name: 'Gang', text: 'Friends on the poles kick you on.', max: 6, cost: 220, mul: 1.85, at: 8, val: l => l ? `+${8 + 2.5 * l} m/s` : 'No friends' },
-  { id: 'bread', name: 'Appetite', text: 'Crumbs make you heavier. Heavy hits harder and slows down less.', max: 8, cost: 260, mul: 1.75, at: 10, val: l => `+${2 + l}% per crumb` },
+  { id: 'bread', name: 'Appetite', text: 'Bread makes you heavier. Heavy hits harder and slows down less.', max: 8, cost: 260, mul: 1.75, at: 10, val: l => `+${2 + l}% per piece` },
 ];
 export const price = (u, l) => Math.round(u.cost * u.mul ** l / 5) * 5;
 export const HATS = [
   { id: 'none', name: 'No hat', text: 'Just feathers.', how: '' },
   { id: 'straw', name: 'Gondolier', text: '10% more coins.', how: 'Finish 2 levels', ok: s => s.done >= 2 },
-  { id: 'chef', name: 'Chef', text: 'Crumbs count double.', how: 'Earn 9 stars', ok: s => s.stars >= 9 },
+  { id: 'chef', name: 'Chef', text: 'Bread counts double.', how: 'Earn 9 stars', ok: s => s.stars >= 9 },
   { id: 'mask', name: 'Carnival', text: 'Gulls bounce off you.', how: 'Beat Il Gabbiano', ok: s => s.boss(0) },
   { id: 'diva', name: 'Diva', text: 'Singers throw you 30% harder.', how: 'Earn 22 stars', ok: s => s.stars >= 22 },
   { id: 'glass', name: 'Glass crown', text: 'Smashing pays double.', how: 'Beat Gatto di Vetro', ok: s => s.boss(1) },

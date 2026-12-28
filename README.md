@@ -10,7 +10,7 @@ Static files, no build step. Run with `npm start` and open http://localhost:3013
 
 | Part | How it works |
 | --- | --- |
-| Flight | Rapier moves the pigeon, walls, bridges and everything that can be smashed; bounces, skipping and drag are in `src/sim.js`. Crumbs make him heavier: heavier hits harder and loses less speed. |
+| Flight | Rapier moves the pigeon, walls, bridges and everything that can be smashed; bounces, skipping and drag are in `src/sim.js`. Bread makes him heavier: heavier hits harder and loses less speed. |
 | Levels | 32 in four regions, each with a goal and two extra stars, a boss per region and an endless canal behind it. |
 | Growth | Ten upgrades and nine hats. New ones open as levels are finished. |
 | Touch | Slide steers 1:1 from wherever the finger lands. Flicks count at any moment: up flaps, down slams. A tap or a second finger flaps too. |
